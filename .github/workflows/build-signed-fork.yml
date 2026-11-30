@@ -32,7 +32,7 @@ on:
         default: ''
         type: string
   push:
-    branches: [ native-trend-arrow ]
+    branches: [ native-trend-arrow, dev-trend-arrow ]
 
 env:
   JAVA_VERSION: 21
@@ -116,7 +116,7 @@ jobs:
           echo "SDK=$SDK"; ls "$SDK/build-tools" || fail "no build-tools under $SDK"
           BT="$SDK/build-tools/$(ls "$SDK/build-tools" | sort -V | tail -1)"
           echo "BT=$BT"
-          LABEL="${SOURCE_TAG:-native-trend-arrow}"
+          LABEL="${SOURCE_TAG:-$GITHUB_REF_NAME}"
           echo "LABEL=$LABEL" >> "$GITHUB_ENV"
           PREFIX="AAPS"; [ "$MODULE" = "wear" ] && PREFIX="AAPS-wear"
           OUT="${PREFIX}-${VARIANT}-${LABEL}-$(date +%Y%m%d)-${GITHUB_SHA::7}.apk"
