@@ -17,7 +17,15 @@ jego twórców). Ten plik opisuje część dotyczącą forka.
 | `master` | Oficjalny `master` + workflow budowania. Aktualizuj przez **Sync fork**. | ręcznie |
 | `dev` | Oficjalny `dev` + workflow budowania. Aktualizuj przez **Sync fork**. | ręcznie |
 | `native-trend-arrow` | **Codzienny build.** Najnowsze oficjalne wydanie + zmiana strzałki + workflow. | **przy każdym push** |
-| `dev-trend-arrow` | Oficjalny `dev` + strzałka. Tylko do testowania funkcji przed wydaniem. | przy każdym push |
+| `dev-trend-arrow` | Oficjalny `dev` + strzałka. Tylko do testowania funkcji przed wydaniem. | ręcznie (`Run workflow`, gałąź `dev-trend-arrow`) |
+
+Przy push buduje się tylko `native-trend-arrow` – tylko ona jest na liście `push:` w workflow.
+Każdą inną gałąź budujesz przez **Actions → Build signed AAPS (fork) → Run workflow**, po wybraniu
+gałęzi.
+
+Aktualizacja `dev-trend-arrow`: **Sync fork** na `dev`, potem merge `dev` do `dev-trend-arrow`.
+Nie merguj do niej `native-trend-arrow`: ta gałąź ma commity wydania (numer wersji), których nie ma
+w `dev`.
 
 Zmiana strzałki to dwa commity w `TrendCalculatorImpl.kt` (i jego testach): „Show the CGM source's
 trend arrow when current” i „Show the source arrow before bucketed data exists”. Jeśli źródło

@@ -17,7 +17,15 @@ Windows and Mac machines). This file is the part about the fork.
 | `master` | Official `master` + the build workflow. Keep it in sync with **Sync fork**. | by hand |
 | `dev` | Official `dev` + the build workflow. Keep it in sync with **Sync fork**. | by hand |
 | `native-trend-arrow` | **The everyday build.** Latest official release + the trend arrow change + the workflow. | **on every push** |
-| `dev-trend-arrow` | Official `dev` + the trend arrow. Only for testing a feature before its release. | on every push |
+| `dev-trend-arrow` | Official `dev` + the trend arrow. Only for testing a feature before its release. | by hand (`Run workflow`, branch `dev-trend-arrow`) |
+
+Only `native-trend-arrow` builds on push: it is the only branch in the workflow's `push:` list.
+Every other branch is built with **Actions → Build signed AAPS (fork) → Run workflow**, after you
+choose the branch.
+
+To bring `dev-trend-arrow` up to date: **Sync fork** on `dev`, then merge `dev` into
+`dev-trend-arrow`. Do not merge `native-trend-arrow` into it: that branch carries release commits
+(version number) that are not in `dev`.
 
 The trend arrow change is two commits in `TrendCalculatorImpl.kt` (and its tests):
 "Show the CGM source's trend arrow when current" and "Show the source arrow before bucketed data
