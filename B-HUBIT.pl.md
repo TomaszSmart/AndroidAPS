@@ -41,8 +41,19 @@ Plik: `.github/workflows/build-signed-fork.yml`.
    Wear OS (`module: wear`).
 3. Podpisuje kluczem z sekretów repozytorium `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`, `KEY_ALIAS`,
    `KEY_PASSWORD`.
-4. Wysyła na Google Drive do folderu `AAPS/fork-builds` (sekret `GDRIVE_OAUTH2`). Nazwa pliku
-   zawiera wariant i nazwę gałęzi.
+4. Wysyła na Google Drive (sekret `GDRIVE_OAUTH2`) do folderu dla danej wersji:
+   `AAPS/fork-builds/<wersja> <nazwa gałęzi ze spacjami>`, np.
+   `AAPS/fork-builds/4.0.2 native trend arrow`. Build oficjalnego tagu (`sourceTag`) trafia do
+   `<tag> oficjalny z moim kluczem`. Workflow sam tworzy folder, jeśli go nie ma. Nazwa pliku
+   zawiera wariant, nazwę gałęzi, datę i commit.
+   - Workflow prawdopodobnie widzi tylko foldery, które sam utworzył (jego logowanie Google ma chyba
+     dostęp tylko do własnych plików: na Dysku są dwa foldery `AAPS/fork-builds`). Folder o tej
+     samej nazwie zrobiony ręcznie może nie zostać użyty i workflow zrobi obok własny. Niech
+     foldery tworzy workflow.
+   - Konektor Google Drive w Claude nie może przenosić ani usuwać plików wgranych przez workflow.
+     Takie pliki porządkuje się na Dysku ręcznie.
+   - Buildy tej samej wersji uruchamiaj po kolei, nie w tej samej chwili: dwa buildy, które naraz
+     nie znajdą folderu, mogą każdy utworzyć swój.
 
 `sourceTag` buduje oficjalny tag (np. `4.0.1`) bez zmian, tylko podpisany tym kluczem.
 
@@ -87,6 +98,26 @@ polsku.
 
 ### Dziennik
 
+**2026-12-29 – aktualizacja do 4.0.2**
+- `master` zsynchronizowany do oficjalnego `4.0.2` (`0ea8a1a`, commit merge, bez konfliktów).
+- `master` scalony do `native-trend-arrow` (bez konfliktów). `TrendCalculatorImpl.kt` i jego test
+  są takie same w oficjalnym 4.0.1 i 4.0.2, więc zmiana strzałki przeszła bez zmian. Wersja bazy
+  danych to nadal 36, więc przejście z 4.0.1 na 4.0.2 zachowuje historię.
+- Testy strzałki przeszły na scalonym kodzie 4.0.2.
+- Workflow: APK trafia teraz do folderu dla danej wersji na Dysku (patrz wyżej). Pierwsze dwa
+  buildy 4.0.2 zostały zatrzymane, żeby nie wgrały plików w stare miejsce; tylko APK zegarka
+  `AAPS-wear-fullRelease-native-trend-arrow-20261229-00f4671.apk` był już w `AAPS/fork-builds`
+  i ma ten sam kod co nowy (można go ręcznie usunąć).
+- Podpisane buildy 4.0.2 w `AAPS/fork-builds/4.0.2 native trend arrow`, wszystkie z
+  `native-trend-arrow`, commit `339ce71`:
+  - `AAPS-fullRelease-native-trend-arrow-20261229-339ce71.apk` (telefon)
+  - `AAPS-wear-fullRelease-native-trend-arrow-20261229-339ce71.apk` (zegarek)
+  - `AAPS-aapsclientRelease-native-trend-arrow-20261229-339ce71.apk` (tablet)
+- Co 4.0.2 zmienia w tym zestawie (release notes): telefon master tylko wysyła do Nightscout i
+  niczego stamtąd nie bierze; zmiany z AAPSClient docierają do mastera tylko przez client control
+  (sparuj klienta, włącz „Allow client control” na masterze); najstarszy obsługiwany Nightscout to
+  15.0.9.
+
 **2026-12-01**
 - `master` zsynchronizowany do oficjalnego `4.0.1`, `dev` do oficjalnego `4.0.2-dev-a` (commity
   merge, bez konfliktów; od oficjalnych gałęzi różnią się tylko workflow, a `master` także tymi
@@ -112,7 +143,11 @@ polsku.
 
 ### Otwarte sprawy
 
-- `dev` znowu jest za oficjalnym `dev` (21 commitów z 2026-12-04). Zsynchronizować, gdy potrzeba.
+- `dev` i `dev-trend-arrow` są za oficjalnym `dev` (bez synchronizacji od 2026-12-01).
+  Zsynchronizować, gdy potrzeba.
+- Po instalacji 4.0.2: sprawdzić, czy tablet i oba AAPSClient na iOS są sparowane z masterem do
+  client control. Klient iOS zbudowany w `b-hubit/AndroidAPS` ze starszego kodu może nie umieć
+  wysyłać zmian do mastera 4.0.2.
 - `TrendCalculatorImpl.kt` jest w `commonMain`, ale używa `System.currentTimeMillis()` (tylko JVM).
   Na Androidzie działa; dla iOS się nie skompiluje. Zmienić (na zegar projektu) przed przeniesieniem
   strzałki do AAPSClient na iOS w `b-hubit/AndroidAPS`.
