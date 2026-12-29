@@ -118,6 +118,12 @@ jobs:
           echo "BT=$BT"
           LABEL="${SOURCE_TAG:-native-trend-arrow}"
           echo "LABEL=$LABEL" >> "$GITHUB_ENV"
+          # One Drive folder per version, e.g. "4.0.2 native trend arrow" or "4.0.0 oficjalny z moim kluczem"
+          VER=$(sed -n 's/.*appVersion = "\(.*\)".*/\1/p' buildSrc/src/main/kotlin/Versions.kt | head -1)
+          [ -n "$VER" ] || fail "Could not read appVersion from buildSrc/src/main/kotlin/Versions.kt"
+          if [ -n "$SOURCE_TAG" ]; then VERSION_FOLDER="$SOURCE_TAG oficjalny z moim kluczem"
+          else VERSION_FOLDER="$VER ${GITHUB_REF_NAME//-/ }"; fi
+          echo "VERSION_FOLDER=$VERSION_FOLDER" >> "$GITHUB_ENV"
           PREFIX="AAPS"; [ "$MODULE" = "wear" ] && PREFIX="AAPS-wear"
           OUT="${PREFIX}-${VARIANT}-${LABEL}-$(date +%Y%m%d)-${GITHUB_SHA::7}.apk"
           "$BT/zipalign" -p -f 4 "$UNSIGNED_APK" aligned.apk || fail "zipalign failed"
@@ -160,9 +166,11 @@ jobs:
           [ -n "$AAPS_FOLDER_ID" ] && [ "$AAPS_FOLDER_ID" != "null" ] || fail "Could not find or create the AAPS folder on Drive"
           FOLDER_ID=$(find_or_create_folder "fork-builds" "$AAPS_FOLDER_ID")
           [ -n "$FOLDER_ID" ] && [ "$FOLDER_ID" != "null" ] || fail "Could not create the fork-builds folder on Drive"
+          FOLDER_ID=$(find_or_create_folder "$VERSION_FOLDER" "$FOLDER_ID")
+          [ -n "$FOLDER_ID" ] && [ "$FOLDER_ID" != "null" ] || fail "Could not create the folder '$VERSION_FOLDER' on Drive"
 
           HTTP_CODE=$(curl -s -o /tmp/gdrive_response.json -w "%{http_code}" -X POST             -H "Authorization: Bearer $ACCESS_TOKEN"             -F "metadata={\"name\":\"$APK_NAME\", \"parents\":[\"$FOLDER_ID\"]};type=application/json;charset=UTF-8"             -F "file=@$APK_NAME;type=application/vnd.android.package-archive"             "https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart")
           if [ "$HTTP_CODE" != "200" ] && [ "$HTTP_CODE" != "201" ]; then
             fail "Drive upload failed, HTTP $HTTP_CODE"
           fi
-          echo "Uploaded $APK_NAME to Google Drive: AAPS/fork-builds"
+          echo "Uploaded $APK_NAME to Google Drive: AAPS/fork-builds/$VERSION_FOLDER"
