@@ -41,8 +41,19 @@ File: `.github/workflows/build-signed-fork.yml`.
    (`module: wear`).
 3. Signs it with the key from the repository secrets `KEYSTORE_BASE64`, `KEYSTORE_PASSWORD`,
    `KEY_ALIAS`, `KEY_PASSWORD`.
-4. Uploads it to Google Drive, folder `AAPS/fork-builds` (secret `GDRIVE_OAUTH2`). The file name
-   carries the variant and the branch name.
+4. Uploads it to Google Drive (secret `GDRIVE_OAUTH2`), into a folder per version:
+   `AAPS/fork-builds/<version> <branch name with spaces>`, for example
+   `AAPS/fork-builds/4.0.2 native trend arrow`. A build of an official tag (`sourceTag`) goes to
+   `<tag> oficjalny z moim kluczem`. The workflow creates the folder when it does not exist. The file
+   name carries the variant, the branch name, the date and the commit.
+   - The workflow probably sees only the folders it created itself (its Google sign-in seems to
+     have access only to its own files: there are two `AAPS/fork-builds` folders on the Drive).
+     A folder made by hand with the same name may not be used, and the workflow would make its own
+     one next to it. Let the workflow create the folders.
+   - The Claude Google Drive connector cannot move or delete files that the workflow uploaded.
+     Tidy up such files in Drive by hand.
+   - Start builds of the same version one after the other, not at the same moment: two builds that
+     both find no folder can each create one.
 
 `sourceTag` builds an official tag (for example `4.0.1`) unchanged, only signed with this key.
 
@@ -86,6 +97,26 @@ available; this file is the record of what was done and decided. Write to Tomasz
 
 ### Log
 
+**2026-12-29 – update to 4.0.2**
+- `master` synced to official `4.0.2` (`0ea8a1a`, merge commit, no conflicts).
+- `master` merged into `native-trend-arrow` (no conflicts). `TrendCalculatorImpl.kt` and its test
+  are the same in official 4.0.1 and 4.0.2, so the arrow change was taken over as it was. The
+  database version is still 36, so going from 4.0.1 to 4.0.2 keeps the history.
+- Trend arrow tests passed on the merged 4.0.2 code.
+- Workflow: the APK now goes into a folder per version on Drive (see above). The first two 4.0.2
+  builds were stopped so that they would not upload to the old place; only the watch APK
+  `AAPS-wear-fullRelease-native-trend-arrow-20261229-00f4671.apk` was already in
+  `AAPS/fork-builds` and is the same code as the new one (it can be deleted by hand).
+- Signed 4.0.2 builds in `AAPS/fork-builds/4.0.2 native trend arrow`, all from
+  `native-trend-arrow` commit `339ce71`:
+  - `AAPS-fullRelease-native-trend-arrow-20261229-339ce71.apk` (phone)
+  - `AAPS-wear-fullRelease-native-trend-arrow-20261229-339ce71.apk` (watch)
+  - `AAPS-aapsclientRelease-native-trend-arrow-20261229-339ce71.apk` (tablet)
+- What 4.0.2 changes for this setup (release notes): the master phone only uploads to Nightscout
+  and takes nothing back from it; AAPSClient changes reach the master only through client control
+  (pair the client, switch on "Allow client control" on the master); Nightscout 15.0.9 is the
+  oldest supported version.
+
 **2026-12-01**
 - `master` synced to official `4.0.1`, `dev` synced to official `4.0.2-dev-a` (merge commits, no
   conflicts; they differ from the official branches only by the workflow, and `master` also by these
@@ -111,7 +142,11 @@ available; this file is the record of what was done and decided. Write to Tomasz
 
 ### Open points
 
-- `dev` is behind official `dev` again (21 commits on 2026-12-04). Sync when needed.
+- `dev` and `dev-trend-arrow` are behind official `dev` (not synced since 2026-12-01). Sync when
+  needed.
+- After the 4.0.2 install: check that the tablet and both iOS AAPSClients are paired with the master
+  for client control. An iOS client built in `b-hubit/AndroidAPS` from older code may not be able to
+  send changes to a 4.0.2 master.
 - `TrendCalculatorImpl.kt` is in `commonMain` but uses `System.currentTimeMillis()` (JVM only).
   Android builds are fine; it will not compile for iOS. Change it (use the project's clock) before
   porting the arrow to the iOS AAPSClient in `b-hubit/AndroidAPS`.
