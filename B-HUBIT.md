@@ -147,6 +147,11 @@ available; this file is the record of what was done and decided. Write to Tomasz
 - After the 4.0.2 install: check that the tablet and both iOS AAPSClients are paired with the master
   for client control. An iOS client built in `b-hubit/AndroidAPS` from older code may not be able to
   send changes to a 4.0.2 master.
+- Feature request in the official repo, opened by the user on 2026-12-30:
+  [#5918](https://github.com/nightscout/AndroidAPS/issues/5918) – automation condition "Workday"
+  (public holidays per country + own days off), modelled on the Home Assistant Workday helper.
+  Idea only, no code (no AI pull requests to nightscout). If the maintainers hesitate about holiday
+  data per country, the smaller first step is a list of own days off (dates and date ranges).
 - `TrendCalculatorImpl.kt` is in `commonMain` but uses `System.currentTimeMillis()` (JVM only).
   Android builds are fine; it will not compile for iOS. Change it (use the project's clock) before
   porting the arrow to the iOS AAPSClient in `b-hubit/AndroidAPS`.
